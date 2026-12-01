@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import styles from "./page.module.css";
+import Button from "@/componentes/button";
 
 export default function Login() {
     const [email, setEmail] = useState("");
