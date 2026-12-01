@@ -1,8 +1,10 @@
 
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import styles from "./page.module.css";
 import Sidebar from "@/componentes/sidebar";
 import CardJogo from "@/componentes/CardJogo";
@@ -105,20 +107,114 @@ const populares = [
     },
 ];
 
+// Jogos usados somente para as sugestões da pesquisa
+const todosOsJogos = [
+    ...jogos,
+    ...promocoes.map((jogo) => ({
+        ...jogo,
+        categoria: "Em promoção",
+    })),
+    ...populares,
+].filter(
+    (jogo, indice, lista) =>
+        lista.findIndex(
+            (outro) =>
+                outro.nome.toLowerCase() === jogo.nome.toLowerCase()
+        ) === indice
+);
+
 export default function Dashboard() {
+    const [pesquisa, setPesquisa] = useState("");
+    const [mostrarSugestoes, setMostrarSugestoes] = useState(false);
+
+    const router = useRouter();
+
+    const sugestoes = todosOsJogos
+        .filter((jogo) =>
+            jogo.nome.toLowerCase().includes(pesquisa.toLowerCase().trim())
+        )
+        .slice(0, 5);
+
+    function pesquisarJogo(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+
+        if (!pesquisa.trim()) return;
+
+        setMostrarSugestoes(false);
+
+        router.push(`/catalogo?busca=${encodeURIComponent(pesquisa)}`);
+    }
+
+    function selecionarJogo(nome: string) {
+        setPesquisa(nome);
+        setMostrarSugestoes(false);
+
+        router.push(`/catalogo?busca=${encodeURIComponent(nome)}`);
+    }
+
     return (
         <main className={styles.main}>
             <Sidebar />
 
             <div className={styles.conteudo}>
                 <header className={styles.header}>
-                    <div className={styles.pesquisa}>
+                    <form
+                        className={styles.pesquisa}
+                        onSubmit={pesquisarJogo}
+                    >
                         <Search size={20} />
+
                         <input
                             type="text"
                             placeholder="Pesquisar jogos..."
+                            value={pesquisa}
+                            onFocus={() => setMostrarSugestoes(true)}
+                            onChange={(event) => {
+                                setPesquisa(event.target.value);
+                                setMostrarSugestoes(true);
+                            }}
                         />
-                    </div>
+
+                        {mostrarSugestoes && pesquisa.trim() && (
+                            <div className={styles.listaSugestoes}>
+                                {sugestoes.length > 0 ? (
+                                    sugestoes.map((jogo) => (
+                                        <button
+                                            type="button"
+                                            key={jogo.nome}
+                                            className={styles.sugestao}
+                                            onMouseDown={(event) =>
+                                                event.preventDefault()
+                                            }
+                                            onClick={() =>
+                                                selecionarJogo(jogo.nome)
+                                            }
+                                        >
+                                            <div className={styles.imagemSugestao}>
+                                                <Image
+                                                    src={jogo.imagem}
+                                                    alt={jogo.nome}
+                                                    fill
+                                                    sizes="40px"
+                                                />
+                                            </div>
+
+                                            <div className={styles.infoSugestao}>
+                                                <strong>{jogo.nome}</strong>
+                                                <span>{jogo.categoria}</span>
+                                            </div>
+
+                                            <Search size={16} />
+                                        </button>
+                                    ))
+                                ) : (
+                                    <p className={styles.semSugestoes}>
+                                        Nenhum jogo encontrado.
+                                    </p>
+                                )}
+                            </div>
+                        )}
+                    </form>
 
                     <div className={styles.acoesHeader}>
                         <button
@@ -174,8 +270,6 @@ export default function Dashboard() {
                     </div>
                 </section>
 
-                {/* JOGOS EM DESTAQUE */}
-
                 <section className={styles.secao}>
                     <div className={styles.tituloSecao}>
                         <div>
@@ -204,8 +298,6 @@ export default function Dashboard() {
                         ))}
                     </div>
                 </section>
-
-                {/* PROMOÇÕES */}
 
                 <section className={styles.secao}>
                     <div className={styles.tituloSecao}>
@@ -237,8 +329,6 @@ export default function Dashboard() {
                         ))}
                     </div>
                 </section>
-
-                {/* MAIS POPULARES */}
 
                 <section className={styles.secao}>
                     <div className={styles.tituloSecao}>
