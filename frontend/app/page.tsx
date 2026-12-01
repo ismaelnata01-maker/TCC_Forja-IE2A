@@ -88,9 +88,9 @@ export default function Login() {
                         />
                     </div>
 
-                    <button type="submit" disabled={carregando}>
+                    <Button type="submit" disabled={carregando}>
                         {carregando ? "ENTRANDO..." : "ENTRAR"}
-                    </button>
+                    </Button>
 
                 </form>
 
