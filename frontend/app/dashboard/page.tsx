@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -107,33 +107,59 @@ const populares = [
     },
 ];
 
-// Jogos usados somente para as sugestões da pesquisa
-const todosOsJogos = [
-    ...jogos,
-    ...promocoes.map((jogo) => ({
-        ...jogo,
-        categoria: "Em promoção",
-    })),
-    ...populares,
-].filter(
-    (jogo, indice, lista) =>
-        lista.findIndex(
-            (outro) =>
-                outro.nome.toLowerCase() === jogo.nome.toLowerCase()
-        ) === indice
-);
+type JogoPesquisa = {
+    id: number;
+    titulo: string;
+    genero: string;
+    imagemUrl: string | null;
+};
 
 export default function Dashboard() {
     const [pesquisa, setPesquisa] = useState("");
     const [mostrarSugestoes, setMostrarSugestoes] = useState(false);
+    const [sugestoes, setSugestoes] = useState<JogoPesquisa[]>([]);
 
     const router = useRouter();
 
-    const sugestoes = todosOsJogos
-        .filter((jogo) =>
-            jogo.nome.toLowerCase().includes(pesquisa.toLowerCase().trim())
-        )
-        .slice(0, 5);
+    useEffect(() => {
+        let ativo = true;
+
+        async function buscarJogos() {
+            if (!pesquisa.trim()) {
+                setSugestoes([]);
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    `/api/jogos?busca=${encodeURIComponent(pesquisa.trim())}`
+                );
+
+                if (!response.ok) {
+                    throw new Error("Erro ao buscar jogos");
+                }
+
+                const dados: JogoPesquisa[] = await response.json();
+
+                if (ativo) {
+                    setSugestoes(dados.slice(0, 5));
+                }
+            } catch {
+                if (ativo) {
+                    setSugestoes([]);
+                }
+            }
+        }
+
+        const intervalo = setTimeout(() => {
+            void buscarJogos();
+        }, 300);
+
+        return () => {
+            ativo = false;
+            clearTimeout(intervalo);
+        };
+    }, [pesquisa]);
 
     function pesquisarJogo(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -181,27 +207,24 @@ export default function Dashboard() {
                                     sugestoes.map((jogo) => (
                                         <button
                                             type="button"
-                                            key={jogo.nome}
+                                            key={jogo.id}
                                             className={styles.sugestao}
-                                            onMouseDown={(event) =>
-                                                event.preventDefault()
-                                            }
-                                            onClick={() =>
-                                                selecionarJogo(jogo.nome)
-                                            }
+                                            onMouseDown={(event) => event.preventDefault()}
+                                            onClick={() => selecionarJogo(jogo.titulo)}
                                         >
                                             <div className={styles.imagemSugestao}>
                                                 <Image
-                                                    src={jogo.imagem}
-                                                    alt={jogo.nome}
+                                                    src={jogo.imagemUrl || "/jogos/cyberpunk.jpg"}
+                                                    alt={jogo.titulo}
                                                     fill
                                                     sizes="40px"
+                                                    unoptimized
                                                 />
                                             </div>
 
                                             <div className={styles.infoSugestao}>
-                                                <strong>{jogo.nome}</strong>
-                                                <span>{jogo.categoria}</span>
+                                                <strong>{jogo.titulo}</strong>
+                                                <span>{jogo.genero}</span>
                                             </div>
 
                                             <Search size={16} />

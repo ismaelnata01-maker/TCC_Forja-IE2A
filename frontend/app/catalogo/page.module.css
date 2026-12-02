@@ -1,6 +1,4 @@
 
-/* ESTRUTURA */
-
 .main {
     display: flex;
     min-height: 100vh;
@@ -17,8 +15,6 @@
     padding: 40px;
 }
 
-/* CABEÇALHO */
-
 .headerCatalogo {
     margin-bottom: 30px;
 }
@@ -33,7 +29,40 @@
     font-size: 14px;
 }
 
-/* GRID DE JOGOS */
+.pesquisa {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 450px;
+    height: 48px;
+    padding: 0 16px;
+    margin-bottom: 30px;
+    background-color: #121719;
+    border: 1px solid #252D30;
+    border-radius: 10px;
+    color: #35D0CF;
+    transition: border-color .2s;
+}
+
+.pesquisa:focus-within {
+    border-color: #35D0CF;
+}
+
+.pesquisa input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    font-size: 14px;
+}
+
+.pesquisa input::placeholder {
+    color: #758184;
+}
 
 .listaJogos {
     display: grid;
@@ -41,19 +70,30 @@
     gap: 20px;
 }
 
+.listaJogosPesquisa {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.listaJogosPesquisa .cardJogo {
+    flex: 0 0 200px;
+    width: 200px;
+    max-width: 200px;
+}
+
 .cardJogo {
     background-color: #121719;
     border: 1px solid #252D30;
     border-radius: 12px;
     overflow: hidden;
-    transition: transform 0.2s;
+    transition: transform .2s;
 }
 
 .cardJogo:hover {
     transform: translateY(-5px);
 }
-
-/* IMAGEM DO JOGO */
 
 .imagemJogo {
     position: relative;
@@ -66,8 +106,6 @@
 .imagemJogo img {
     object-fit: contain;
 }
-
-/* BOTÃO DE FAVORITO */
 
 .botaoFavorito {
     position: absolute;
@@ -84,7 +122,7 @@
     background-color: #080B0DCC;
     color: white;
     cursor: pointer;
-    transition: 0.2s;
+    transition: .2s;
 }
 
 .botaoFavorito:hover {
@@ -97,8 +135,6 @@
     color: #35D0CF;
     border-color: #35D0CF;
 }
-
-/* INFORMAÇÕES DO JOGO */
 
 .infoJogo {
     padding: 15px;
@@ -120,18 +156,20 @@
     font-weight: bold;
 }
 
-/* TABLET */
-
-@media (max-width: 900px) {
+@media(max-width: 900px) {
     .conteudo {
         margin-left: 220px;
         padding: 25px;
     }
+
+    .listaJogosPesquisa .cardJogo {
+        flex-basis: 180px;
+        width: 180px;
+        max-width: 180px;
+    }
 }
 
-/* CELULAR */
-
-@media (max-width: 600px) {
+@media(max-width: 600px) {
     .conteudo {
         margin-left: 70px;
         padding: 15px;
@@ -139,5 +177,15 @@
 
     .listaJogos {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .listaJogosPesquisa .cardJogo {
+        flex: 0 0 calc(50% - 10px);
+        width: calc(50% - 10px);
+        max-width: none;
+    }
+
+    .pesquisa {
+        max-width: 100%;
     }
 }
