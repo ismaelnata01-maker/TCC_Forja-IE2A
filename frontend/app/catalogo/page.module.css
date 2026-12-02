@@ -33,6 +33,108 @@
     font-size: 14px;
 }
 
+.buscaCatalogo {
+    width: min(100%, 420px);
+    min-height: 42px;
+    margin-top: 16px;
+    padding: 0 12px;
+    border: 1px solid #252D30;
+    border-radius: 8px;
+    outline: none;
+    background: #121719;
+    color: white;
+}
+
+.buscaCatalogo:focus {
+    border-color: #35D0CF;
+}
+
+.botaoAdmin,
+.botaoSecundario {
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid #35D0CF;
+    border-radius: 7px;
+    background: #35D0CF;
+    color: #080B0D;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.botaoAdmin:disabled,
+.botaoSecundario:disabled,
+.acoesJogo button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.formularioJogo {
+    margin-bottom: 28px;
+    padding: 22px;
+    border: 1px solid #252D30;
+    border-radius: 12px;
+    background: #121719;
+}
+
+.formularioJogo h2 {
+    margin: 0 0 18px;
+    font-size: 20px;
+}
+
+.camposFormulario {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.camposFormulario label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #B8C2C3;
+    font-size: 13px;
+}
+
+.camposFormulario input,
+.camposFormulario textarea {
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 11px;
+    border: 1px solid #303A3D;
+    border-radius: 7px;
+    outline: none;
+    background: #080B0D;
+    color: white;
+    font: inherit;
+}
+
+.camposFormulario input:focus,
+.camposFormulario textarea:focus {
+    border-color: #35D0CF;
+}
+
+.campoDescricao {
+    grid-column: 1 / -1;
+}
+
+.camposFormulario textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.acoesFormulario,
+.acoesJogo {
+    display: flex;
+    gap: 9px;
+    margin-top: 16px;
+}
+
+.botaoSecundario {
+    border-color: #465154;
+    background: transparent;
+    color: #D5DEDF;
+}
+
 /* GRID DE JOGOS */
 
 .listaJogos {
@@ -120,6 +222,20 @@
     font-weight: bold;
 }
 
+.acoesJogo button {
+    padding: 6px 10px;
+    border: 1px solid #35D0CF;
+    border-radius: 6px;
+    background: transparent;
+    color: #35D0CF;
+    cursor: pointer;
+}
+
+.acoesJogo button:last-child {
+    border-color: #D66A6A;
+    color: #FF8989;
+}
+
 /* TABLET */
 
 @media (max-width: 900px) {
@@ -139,5 +255,13 @@
 
     .listaJogos {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .camposFormulario {
+        grid-template-columns: 1fr;
+    }
+
+    .campoDescricao {
+        grid-column: auto;
     }
 }

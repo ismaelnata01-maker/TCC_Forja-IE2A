@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -18,40 +18,21 @@ import {
     Tag,
 } from "lucide-react";
 
-const jogos = [
-    {
-        id: 1,
-        nome: "Cyberpunk 2077",
-        imagem: "/jogos/cyberpunk.jpg",
-        categoria: "RPG / Mundo aberto",
-        preco: "R$ 149,90",
-        link: "https://store.steampowered.com/app/1091500/Cyberpunk_2077/",
-    },
-    {
-        id: 2,
-        nome: "Red Dead Redemption 2",
-        imagem: "/jogos/reddead.jpg",
-        categoria: "Ação / Aventura",
-        preco: "R$ 199,90",
-        link: "https://store.steampowered.com/app/1174180/Red_Dead_Redemption_2/",
-    },
-    {
-        id: 3,
-        nome: "Elden Ring",
-        imagem: "/jogos/eldenring.jpg",
-        categoria: "RPG / Fantasia",
-        preco: "R$ 229,90",
-        link: "https://store.steampowered.com/app/1245620/ELDEN_RING/",
-    },
-    {
-        id: 4,
-        nome: "Forza Horizon 5",
-        imagem: "/jogos/forza.jpg",
-        categoria: "Corrida",
-        preco: "R$ 179,90",
-        link: "https://store.steampowered.com/app/1551360/Forza_Horizon_5/",
-    },
-];
+type Jogo = {
+    id: number;
+    titulo: string;
+    genero: string;
+    plataforma: string;
+    imagemUrl: string | null;
+    preco: number;
+};
+
+function formatarPreco(preco: number) {
+    return new Intl.NumberFormat("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+    }).format(preco);
+}
 
 const promocoes = [
     {
@@ -107,31 +88,41 @@ const populares = [
     },
 ];
 
-// Jogos usados somente para as sugestões da pesquisa
-const todosOsJogos = [
-    ...jogos,
-    ...promocoes.map((jogo) => ({
-        ...jogo,
-        categoria: "Em promoção",
-    })),
-    ...populares,
-].filter(
-    (jogo, indice, lista) =>
-        lista.findIndex(
-            (outro) =>
-                outro.nome.toLowerCase() === jogo.nome.toLowerCase()
-        ) === indice
-);
-
 export default function Dashboard() {
     const [pesquisa, setPesquisa] = useState("");
     const [mostrarSugestoes, setMostrarSugestoes] = useState(false);
+    const [jogos, setJogos] = useState<Jogo[]>([]);
+    const [erroCatalogo, setErroCatalogo] = useState("");
 
     const router = useRouter();
 
-    const sugestoes = todosOsJogos
+    useEffect(() => {
+        let ativo = true;
+
+        async function carregarJogos() {
+            try {
+                const response = await fetch("/api/jogos");
+                if (!response.ok) {
+                    throw new Error("Não foi possível carregar os jogos do catálogo.");
+                }
+                const dados: Jogo[] = await response.json();
+                if (ativo) setJogos(dados);
+            } catch (e) {
+                if (ativo) {
+                    setErroCatalogo(e instanceof Error ? e.message : "Não foi possível conectar ao servidor.");
+                }
+            }
+        }
+
+        void carregarJogos();
+        return () => {
+            ativo = false;
+        };
+    }, []);
+
+    const sugestoes = jogos
         .filter((jogo) =>
-            jogo.nome.toLowerCase().includes(pesquisa.toLowerCase().trim())
+            jogo.titulo.toLowerCase().includes(pesquisa.toLowerCase().trim())
         )
         .slice(0, 5);
 
@@ -145,11 +136,11 @@ export default function Dashboard() {
         router.push(`/catalogo?busca=${encodeURIComponent(pesquisa)}`);
     }
 
-    function selecionarJogo(nome: string) {
-        setPesquisa(nome);
+    function selecionarJogo(titulo: string) {
+        setPesquisa(titulo);
         setMostrarSugestoes(false);
 
-        router.push(`/catalogo?busca=${encodeURIComponent(nome)}`);
+        router.push(`/catalogo?busca=${encodeURIComponent(titulo)}`);
     }
 
     return (
@@ -181,27 +172,28 @@ export default function Dashboard() {
                                     sugestoes.map((jogo) => (
                                         <button
                                             type="button"
-                                            key={jogo.nome}
+                                            key={jogo.id}
                                             className={styles.sugestao}
                                             onMouseDown={(event) =>
                                                 event.preventDefault()
                                             }
                                             onClick={() =>
-                                                selecionarJogo(jogo.nome)
+                                                selecionarJogo(jogo.titulo)
                                             }
                                         >
                                             <div className={styles.imagemSugestao}>
                                                 <Image
-                                                    src={jogo.imagem}
-                                                    alt={jogo.nome}
+                                                    src={jogo.imagemUrl || "/jogos/cyberpunk.jpg"}
+                                                    alt={jogo.titulo}
                                                     fill
+                                                    unoptimized
                                                     sizes="40px"
                                                 />
                                             </div>
 
                                             <div className={styles.infoSugestao}>
-                                                <strong>{jogo.nome}</strong>
-                                                <span>{jogo.categoria}</span>
+                                                <strong>{jogo.titulo}</strong>
+                                                <span>{jogo.genero} · {jogo.plataforma}</span>
                                             </div>
 
                                             <Search size={16} />
@@ -261,9 +253,10 @@ export default function Dashboard() {
 
                     <div className={styles.bannerImagem}>
                         <Image
-                            src="/jogos/cyberpunk.jpg"
-                            alt="Cyberpunk 2077"
+                            src={jogos[0]?.imagemUrl || "/jogos/cyberpunk.jpg"}
+                            alt={jogos[0]?.titulo || "Destaque do catálogo"}
                             fill
+                            unoptimized
                             priority
                             sizes="(max-width: 750px) 100vw, 50vw"
                         />
@@ -286,16 +279,20 @@ export default function Dashboard() {
                     </div>
 
                     <div className={styles.listaJogos}>
-                        {jogos.map((jogo) => (
+                        {jogos.slice(0, 4).map((jogo) => (
                             <CardJogo
                                 key={jogo.id}
-                                nome={jogo.nome}
-                                imagem={jogo.imagem}
-                                categoria={jogo.categoria}
-                                preco={jogo.preco}
-                                link={jogo.link}
+                                nome={jogo.titulo}
+                                imagem={jogo.imagemUrl || "/jogos/cyberpunk.jpg"}
+                                categoria={`${jogo.genero} / ${jogo.plataforma}`}
+                                preco={formatarPreco(jogo.preco)}
+                                link="/catalogo"
                             />
                         ))}
+                        {erroCatalogo && <p role="alert">{erroCatalogo}</p>}
+                        {!erroCatalogo && jogos.length === 0 && (
+                            <p>Nenhum jogo cadastrado no catálogo.</p>
+                        )}
                     </div>
                 </section>
 

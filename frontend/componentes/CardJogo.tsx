@@ -34,8 +34,8 @@ export default function CardJogo({
             <div className={styles.imagemJogo}>
                 <Link
                     href={link}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    target={link.startsWith("http") ? "_blank" : undefined}
+                    rel={link.startsWith("http") ? "noopener noreferrer" : undefined}
                     className={styles.linkImagem}
                     aria-label={`Abrir ${nome} na loja`}
                 >
@@ -43,6 +43,7 @@ export default function CardJogo({
                         src={imagem}
                         alt={nome}
                         fill
+                        unoptimized
                         sizes="(max-width: 750px) 50vw, 25vw"
                     />
                 </Link>
@@ -79,8 +80,8 @@ export default function CardJogo({
 
                 <Link
                     href={link}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    target={link.startsWith("http") ? "_blank" : undefined}
+                    rel={link.startsWith("http") ? "noopener noreferrer" : undefined}
                     className={styles.linkNome}
                 >
                     <h3>{nome}</h3>
