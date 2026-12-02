@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import styles from "./page.module.css";
+import BotaoSair from "@/componentes/BotaoSair";
 
 type Usuario = {
     id: number;
@@ -110,17 +111,18 @@ export default function Perfil() {
     return (
         <main className={styles.main}>
             <header className={styles.header}>
-                <Link href="/" className={styles.logo}>
+                <Link href="/dashboard" className={styles.logo}>
                     IE<span>2A</span>
                 </Link>
 
                 <nav>
-                    <Link href="/">Início</Link>
+                    <Link href="/dashboard">Início</Link>
                     <Link href="/promocoes">Promoções</Link>
                     <Link href="/favoritos">Favoritos</Link>
                 </nav>
 
                 <span className={styles.usuarioHeader}>{usuario?.nome ?? "Minha conta"}</span>
+                <BotaoSair />
             </header>
 
             <section className={styles.conteudo}>

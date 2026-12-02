@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Compass, Heart } from "lucide-react";
+import BotaoSair from "@/componentes/BotaoSair";
 
 import styles from "./sidebar.module.css";
 
@@ -67,6 +68,7 @@ export default function Sidebar() {
                             </Link>
                         );
                     })}
+                    <BotaoSair variant="sidebar" />
                 </div>
             </nav>
 
