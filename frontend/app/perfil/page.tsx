@@ -5,6 +5,7 @@ import Link from "next/link";
 import { UserRound, Heart, ArrowRight, LayoutDashboard } from "lucide-react";
 import ModalEditarPerfil from "@/componentes/ModalEditarPerfil";
 import styles from "./page.module.css";
+import BotaoSair from "@/componentes/BotaoSair";
 
 type Usuario = {
     id: number;
@@ -74,6 +75,9 @@ export default function Perfil() {
                 </Link>
 
                 <nav>
+                    <Link href="/dashboard">Início</Link>
+                    <Link href="/promocoes">Promoções</Link>
+                    <Link href="/favoritos">Favoritos</Link>
                     <Link href="/dashboard">
                         <LayoutDashboard size={16} />
                         Início
@@ -85,10 +89,8 @@ export default function Perfil() {
                     </Link>
                 </nav>
 
-                <div className={styles.headerConta}>
-                    <UserRound size={17} />
-                    <span>{usuario?.nome ?? "Minha conta"}</span>
-                </div>
+                <span className={styles.usuarioHeader}>{usuario?.nome ?? "Minha conta"}</span>
+                <BotaoSair />
             </header>
 
             <section className={styles.conteudo}>

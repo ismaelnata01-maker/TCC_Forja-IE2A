@@ -11,6 +11,21 @@ function parseId(value: string | string[] | undefined): number | null {
     return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
+function isValidPurchaseLink(value: unknown): boolean {
+    if (value === undefined || value === null || value === "") {
+        return true;
+    }
+    if (typeof value !== "string" || !value.trim()) {
+        return false;
+    }
+    try {
+        const url = new URL(value.trim());
+        return url.protocol === "http:" || url.protocol === "https:";
+    } catch {
+        return false;
+    }
+}
+
 export default {
     
 list: async (request: Request, response: Response) => {
@@ -55,12 +70,13 @@ list: async (request: Request, response: Response) => {
 
     create: async (request: Request, response: Response) => {
         try {
-            const { titulo, descricao, genero, plataforma, imagemUrl, anoLancamento, preco } = request.body;
+            const { titulo, descricao, genero, plataforma, imagemUrl, anoLancamento, preco, linkCompra } = request.body;
             if (
                 typeof titulo !== "string" || !titulo.trim() ||
                 typeof descricao !== "string" || !descricao.trim() ||
                 typeof genero !== "string" || !genero.trim() ||
-                typeof plataforma !== "string" || !plataforma.trim()
+                typeof plataforma !== "string" || !plataforma.trim() ||
+                !isValidPurchaseLink(linkCompra)
             ) {
                 return response.status(400).json("Dados do jogo incompletos");
             }
@@ -79,6 +95,7 @@ list: async (request: Request, response: Response) => {
                     imagemUrl: imagemUrl || null,
                     anoLancamento: ano,
                     preco: precoNumero,
+                    linkCompra: typeof linkCompra === "string" && linkCompra.trim() ? linkCompra.trim() : null,
                 },
             });
             return response.status(201).json(jogo);
@@ -93,11 +110,12 @@ list: async (request: Request, response: Response) => {
             if (id === null) {
                 return response.status(400).json("ID inválido");
             }
-            const { titulo, descricao, genero, plataforma, imagemUrl, anoLancamento, preco } = request.body;
+            const { titulo, descricao, genero, plataforma, imagemUrl, anoLancamento, preco, linkCompra } = request.body;
             if ((titulo !== undefined && (typeof titulo !== "string" || !titulo.trim())) ||
                 (descricao !== undefined && (typeof descricao !== "string" || !descricao.trim())) ||
                 (genero !== undefined && (typeof genero !== "string" || !genero.trim())) ||
-                (plataforma !== undefined && (typeof plataforma !== "string" || !plataforma.trim()))) {
+                (plataforma !== undefined && (typeof plataforma !== "string" || !plataforma.trim())) ||
+                !isValidPurchaseLink(linkCompra)) {
                 return response.status(400).json("Dados do jogo invalidos");
             }
             if (anoLancamento !== undefined) {
@@ -119,6 +137,9 @@ list: async (request: Request, response: Response) => {
                     ...(imagemUrl !== undefined ? { imagemUrl: imagemUrl || null } : {}),
                     ...(anoLancamento !== undefined ? { anoLancamento: anoLancamento ? Number(anoLancamento) : null } : {}),
                     ...(preco !== undefined ? { preco: Number(preco) } : {}),
+                    ...(linkCompra !== undefined
+                        ? { linkCompra: typeof linkCompra === "string" && linkCompra.trim() ? linkCompra.trim() : null }
+                        : {}),
                 },
             });
             return response.status(200).json(jogo);

@@ -29,6 +29,7 @@ model Jogo {
   imagemUrl      String?
   anoLancamento  Int?
   preco          Float         @default(0)
+  linkCompra     String?
   desejos        ListaDesejos[]
   biblioteca     Biblioteca[]
 }

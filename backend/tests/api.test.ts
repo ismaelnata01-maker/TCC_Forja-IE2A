@@ -178,8 +178,24 @@ test("permissoes administrativas para funcionarios e jogos", async () => {
             genero: "Aventura",
             plataforma: "PC",
             preco: 10,
+            linkCompra: "https://loja.example/jogo",
         });
     assert.equal(game.status, 201);
+    assert.equal(game.body.linkCompra, "https://loja.example/jogo");
+
+    const updatedGame = await request(app)
+        .put(`/jogos/${game.body.id}`)
+        .set("Authorization", `Bearer ${adminToken}`)
+        .send({ linkCompra: "https://loja.example/jogo-atualizado" });
+    assert.equal(updatedGame.status, 200);
+    assert.equal(updatedGame.body.linkCompra, "https://loja.example/jogo-atualizado");
+
+    const invalidPurchaseLink = await request(app)
+        .put(`/jogos/${game.body.id}`)
+        .set("Authorization", `Bearer ${adminToken}`)
+        .send({ linkCompra: "javascript:alert(1)" });
+    assert.equal(invalidPurchaseLink.status, 400);
+
     await prisma.jogo.delete({ where: { id: game.body.id } });
     await prisma.funcionario.delete({ where: { id: admin.id } });
 });
