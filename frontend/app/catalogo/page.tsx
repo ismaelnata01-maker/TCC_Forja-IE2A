@@ -17,6 +17,7 @@ type Jogo = {
     imagemUrl: string | null;
     anoLancamento: number | null;
     preco: number;
+    linkCompra: string | null;
 };
 
 type Desejo = {
@@ -31,6 +32,7 @@ type JogoForm = {
     imagemUrl: string;
     anoLancamento: string;
     preco: string;
+    linkCompra: string;
 };
 
 const formularioVazio: JogoForm = {
@@ -41,6 +43,7 @@ const formularioVazio: JogoForm = {
     imagemUrl: "",
     anoLancamento: "",
     preco: "0",
+    linkCompra: "",
 };
 
 function formatarPreco(preco: number) {
@@ -194,6 +197,7 @@ function CatalogoConteudo() {
             imagemUrl: jogo.imagemUrl ?? "",
             anoLancamento: jogo.anoLancamento?.toString() ?? "",
             preco: jogo.preco.toString(),
+            linkCompra: jogo.linkCompra ?? "",
         });
         setJogoEditando(jogo.id);
         setFormAberto(true);
@@ -220,6 +224,7 @@ function CatalogoConteudo() {
             imagemUrl: formulario.imagemUrl.trim() || null,
             anoLancamento: formulario.anoLancamento ? Number(formulario.anoLancamento) : null,
             preco: Number(formulario.preco),
+            linkCompra: formulario.linkCompra.trim() || null,
         };
 
         try {
@@ -369,6 +374,15 @@ function CatalogoConteudo() {
                                     onChange={(event) => setFormulario({ ...formulario, imagemUrl: event.target.value })}
                                 />
                             </label>
+                            <label>
+                                Link para compra
+                                <input
+                                    type="url"
+                                    value={formulario.linkCompra}
+                                    onChange={(event) => setFormulario({ ...formulario, linkCompra: event.target.value })}
+                                    placeholder="https://..."
+                                />
+                            </label>
                             <label className={styles.campoDescricao}>
                                 Descrição
                                 <textarea
@@ -412,13 +426,31 @@ function CatalogoConteudo() {
                         return (
                             <article className={styles.cardJogo} key={jogo.id}>
                                 <div className={styles.imagemJogo}>
-                                    <Image
-                                        src={imagem}
-                                        alt={jogo.titulo}
-                                        fill
-                                        unoptimized
-                                        sizes="(max-width: 700px) 80vw, 250px"
-                                    />
+                                    {jogo.linkCompra ? (
+                                        <a
+                                            href={jogo.linkCompra}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className={styles.linkImagem}
+                                            aria-label={`Abrir ${jogo.titulo} na loja`}
+                                        >
+                                            <Image
+                                                src={imagem}
+                                                alt={jogo.titulo}
+                                                fill
+                                                unoptimized
+                                                sizes="(max-width: 700px) 80vw, 250px"
+                                            />
+                                        </a>
+                                    ) : (
+                                        <Image
+                                            src={imagem}
+                                            alt={jogo.titulo}
+                                            fill
+                                            unoptimized
+                                            sizes="(max-width: 700px) 80vw, 250px"
+                                        />
+                                    )}
 
                                     <button
                                         type="button"
@@ -443,7 +475,13 @@ function CatalogoConteudo() {
 
                                 <div className={styles.infoJogo}>
                                     <p>{jogo.genero} · {jogo.plataforma}</p>
-                                    <h3>{jogo.titulo}</h3>
+                                    <h3>
+                                        {jogo.linkCompra ? (
+                                            <a href={jogo.linkCompra} target="_blank" rel="noopener noreferrer">
+                                                {jogo.titulo}
+                                            </a>
+                                        ) : jogo.titulo}
+                                    </h3>
                                     <div className={styles.preco}>
                                         <span>{formatarPreco(jogo.preco)}</span>
                                     </div>

@@ -169,6 +169,11 @@
     object-fit: contain;
 }
 
+.linkImagem {
+    position: absolute;
+    inset: 0;
+}
+
 /* BOTÃO DE FAVORITO */
 
 .botaoFavorito {
@@ -215,6 +220,15 @@
 .infoJogo h3 {
     font-size: 16px;
     margin-bottom: 12px;
+}
+
+.infoJogo h3 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.infoJogo h3 a:hover {
+    text-decoration: underline;
 }
 
 .preco span {
