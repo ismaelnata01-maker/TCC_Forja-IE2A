@@ -1,13 +1,12 @@
 
 import Image from "next/image";
-import Link from "next/link";
 import { Heart } from "lucide-react";
 import styles from "./cardJogo.module.css";
 
 type CardJogoProps = {
     nome: string;
     imagem: string;
-    link: string;
+    link?: string | null;
     categoria?: string;
     preco?: string;
     precoAntigo?: string;
@@ -29,16 +28,38 @@ export default function CardJogo({
     favoritado = false,
     onAlternarFavorito,
 }: CardJogoProps) {
+    let linkValido = false;
+
+    if (link) {
+        try {
+            const url = new URL(link);
+            linkValido =
+                url.protocol === "http:" || url.protocol === "https:";
+        } catch {
+            linkValido = false;
+        }
+    }
+
     return (
         <article className={styles.cardJogo}>
             <div className={styles.imagemJogo}>
-                <Link
-                    href={link}
-                    target={link.startsWith("http") ? "_blank" : undefined}
-                    rel={link.startsWith("http") ? "noopener noreferrer" : undefined}
-                    className={styles.linkImagem}
-                    aria-label={`Abrir ${nome} na loja`}
-                >
+                {linkValido ? (
+                    <a
+                        href={link!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.linkImagem}
+                        aria-label={`Abrir ${nome} na loja`}
+                    >
+                        <Image
+                            src={imagem}
+                            alt={nome}
+                            fill
+                            unoptimized
+                            sizes="(max-width: 750px) 50vw, 25vw"
+                        />
+                    </a>
+                ) : (
                     <Image
                         src={imagem}
                         alt={nome}
@@ -46,7 +67,7 @@ export default function CardJogo({
                         unoptimized
                         sizes="(max-width: 750px) 50vw, 25vw"
                     />
-                </Link>
+                )}
 
                 {desconto && (
                     <span className={styles.seloDesconto}>
@@ -78,14 +99,18 @@ export default function CardJogo({
             <div className={styles.infoJogo}>
                 {categoria && <span>{categoria}</span>}
 
-                <Link
-                    href={link}
-                    target={link.startsWith("http") ? "_blank" : undefined}
-                    rel={link.startsWith("http") ? "noopener noreferrer" : undefined}
-                    className={styles.linkNome}
-                >
+                {linkValido ? (
+                    <a
+                        href={link!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.linkNome}
+                    >
+                        <h3>{nome}</h3>
+                    </a>
+                ) : (
                     <h3>{nome}</h3>
-                </Link>
+                )}
 
                 {precoAntigo && preco ? (
                     <div className={styles.precosPromocao}>

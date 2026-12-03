@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
@@ -6,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Sidebar from "@/componentes/sidebar";
-import { Heart, Search } from "lucide-react";
+import { Heart } from "lucide-react";
 import styles from "./page.module.css";
 
 type Jogo = {
@@ -56,7 +55,6 @@ function formatarPreco(preco: number) {
 
 async function lerErro(response: Response, mensagemPadrao: string) {
     const texto = await response.text();
-
     try {
         const mensagem: unknown = JSON.parse(texto);
         return typeof mensagem === "string" ? mensagem : mensagemPadrao;
@@ -70,7 +68,6 @@ function CatalogoConteudo() {
     const [jogos, setJogos] = useState<Jogo[]>([]);
     const [busca, setBusca] = useState(() => searchParams.get("busca") ?? "");
     const [favoritos, setFavoritos] = useState<Set<number>>(new Set());
-    const [busca, setBusca] = useState(termoBusca);
     const [carregando, setCarregando] = useState(true);
     const [carregandoDesejos, setCarregandoDesejos] = useState(true);
     const [salvando, setSalvando] = useState(false);
@@ -86,75 +83,39 @@ function CatalogoConteudo() {
         let ativo = true;
 
         async function carregarJogos() {
-            setCarregando(true);
-            setErro("");
-
             try {
-                const parametros = new URLSearchParams();
-
-                if (busca.trim()) {
-                    parametros.set("busca", busca.trim());
-                }
-
-                const response = await fetch(`/api/jogos?${parametros.toString()}`);
-
+                const response = await fetch("/api/jogos");
                 if (!response.ok) {
                     throw new Error(await lerErro(response, "Não foi possível carregar o catálogo."));
                 }
-
                 const dados: Jogo[] = await response.json();
-
-                if (ativo) {
-                    setJogos(dados);
-                }
+                if (ativo) setJogos(dados);
             } catch (e) {
                 if (ativo) {
                     setErro(e instanceof Error ? e.message : "Não foi possível conectar ao servidor.");
                 }
             } finally {
-                if (ativo) {
-                    setCarregando(false);
-                }
+                if (ativo) setCarregando(false);
             }
         }
-
-        const intervalo = setTimeout(() => {
-            void carregarJogos();
-        }, 300);
-
-        return () => {
-            ativo = false;
-            clearTimeout(intervalo);
-        };
-    }, [busca]);
-
-    useEffect(() => {
-        let ativo = true;
 
         async function carregarDesejos() {
             try {
                 const response = await fetch("/api/desejos");
-
                 if (!response.ok) {
                     if (response.status === 401) {
                         throw new Error("Entre na sua conta para usar a lista de desejos.");
                     }
-
                     throw new Error(await lerErro(response, "Não foi possível carregar seus favoritos."));
                 }
-
                 const desejos: Desejo[] = await response.json();
-
-                if (ativo) {
-                    setFavoritos(new Set(desejos.map((desejo) => desejo.jogoId)));
-                }
+                if (ativo) setFavoritos(new Set(desejos.map((desejo) => desejo.jogoId)));
             } catch (e) {
                 if (ativo) {
                     setMensagem(e instanceof Error ? e.message : "Não foi possível carregar seus favoritos.");
                 }
             } finally {
-                if (ativo) 
-                    setCarregandoDesejos(false);
+                if (ativo) setCarregandoDesejos(false);
             }
         }
 
@@ -187,7 +148,6 @@ function CatalogoConteudo() {
 
     async function alternarFavorito(jogoId: number) {
         const removendo = favoritos.has(jogoId);
-
         setSalvando(true);
         setErro("");
         setMensagem("");
@@ -196,27 +156,22 @@ function CatalogoConteudo() {
             const response = await fetch(`/api/desejos/${jogoId}`, {
                 method: removendo ? "DELETE" : "POST",
             });
-
             if (!response.ok) {
                 if (response.status === 401) {
                     throw new Error("Faça login para adicionar jogos à sua lista de desejos.");
                 }
-
                 throw new Error(await lerErro(response, "Não foi possível atualizar sua lista de desejos."));
             }
 
             setFavoritos((atuais) => {
                 const atualizados = new Set(atuais);
-
                 if (removendo) {
                     atualizados.delete(jogoId);
                 } else {
                     atualizados.add(jogoId);
                 }
-
                 return atualizados;
             });
-
             setMensagem(removendo ? "Jogo removido da lista de desejos." : "Jogo adicionado à lista de desejos.");
         } catch (e) {
             setErro(e instanceof Error ? e.message : "Não foi possível conectar ao servidor.");
@@ -449,7 +404,6 @@ function CatalogoConteudo() {
                 )}
 
                 {erro && <p role="alert">{erro}</p>}
-
                 {mensagem && (
                     <p role="status">
                         {mensagem}{" "}
@@ -458,7 +412,6 @@ function CatalogoConteudo() {
                         ) : null}
                     </p>
                 )}
-
                 {carregando && <p>Carregando catálogo...</p>}
 
                 {!carregando && !erro && jogosFiltrados.length === 0 && (

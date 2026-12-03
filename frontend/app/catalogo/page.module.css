@@ -1,4 +1,6 @@
 
+/* ESTRUTURA */
+
 .main {
     display: flex;
     min-height: 100vh;
@@ -14,6 +16,8 @@
     margin-left: 250px;
     padding: 40px;
 }
+
+/* CABEÇALHO */
 
 .headerCatalogo {
     margin-bottom: 30px;
@@ -45,7 +49,19 @@
     border-color: #35D0CF;
 }
 
-.botaoAdmin,
+.botaoAdmin {
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid #35D0CF;
+    border-radius: 7px;
+    background: #35D0CF;
+    color: #080B0D;
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: 15px;
+    margin-top: 15px;
+}
+
 .botaoSecundario {
     min-height: 38px;
     padding: 0 14px;
@@ -131,160 +147,12 @@
     color: #D5DEDF;
 }
 
-.buscaCatalogo {
-    width: min(100%, 420px);
-    min-height: 42px;
-    margin-top: 16px;
-    padding: 0 12px;
-    border: 1px solid #252D30;
-    border-radius: 8px;
-    outline: none;
-    background: #121719;
-    color: white;
-}
-
-.buscaCatalogo:focus {
-    border-color: #35D0CF;
-}
-
-.botaoAdmin,
-.botaoSecundario {
-    min-height: 38px;
-    padding: 0 14px;
-    border: 1px solid #35D0CF;
-    border-radius: 7px;
-    background: #35D0CF;
-    color: #080B0D;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.botaoAdmin:disabled,
-.botaoSecundario:disabled,
-.acoesJogo button:disabled {
-    cursor: not-allowed;
-    opacity: 0.6;
-}
-
-.formularioJogo {
-    margin-bottom: 28px;
-    padding: 22px;
-    border: 1px solid #252D30;
-    border-radius: 12px;
-    background: #121719;
-}
-
-.formularioJogo h2 {
-    margin: 0 0 18px;
-    font-size: 20px;
-}
-
-.camposFormulario {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-}
-
-.camposFormulario label {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    color: #B8C2C3;
-    font-size: 13px;
-}
-
-.camposFormulario input,
-.camposFormulario textarea {
-    width: 100%;
-    min-height: 40px;
-    padding: 9px 11px;
-    border: 1px solid #303A3D;
-    border-radius: 7px;
-    outline: none;
-    background: #080B0D;
-    color: white;
-    font: inherit;
-}
-
-.camposFormulario input:focus,
-.camposFormulario textarea:focus {
-    border-color: #35D0CF;
-}
-
-.campoDescricao {
-    grid-column: 1 / -1;
-}
-
-.camposFormulario textarea {
-    min-height: 90px;
-    resize: vertical;
-}
-
-.acoesFormulario,
-.acoesJogo {
-    display: flex;
-    gap: 9px;
-    margin-top: 16px;
-}
-
-.botaoSecundario {
-    border-color: #465154;
-    background: transparent;
-    color: #D5DEDF;
-}
-
-.pesquisa {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    max-width: 450px;
-    height: 48px;
-    padding: 0 16px;
-    margin-bottom: 30px;
-    background-color: #121719;
-    border: 1px solid #252D30;
-    border-radius: 10px;
-    color: #35D0CF;
-    transition: border-color .2s;
-}
-
-.pesquisa:focus-within {
-    border-color: #35D0CF;
-}
-
-.pesquisa input {
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: white;
-    font-size: 14px;
-}
-
-.pesquisa input::placeholder {
-    color: #758184;
-}
+/* GRID DE JOGOS */
 
 .listaJogos {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(200px, 220px));
     gap: 20px;
-}
-
-.listaJogosPesquisa {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 20px;
-}
-
-.listaJogosPesquisa .cardJogo {
-    flex: 0 0 200px;
-    width: 200px;
-    max-width: 200px;
 }
 
 .cardJogo {
@@ -292,12 +160,14 @@
     border: 1px solid #252D30;
     border-radius: 12px;
     overflow: hidden;
-    transition: transform .2s;
+    transition: transform 0.2s;
 }
 
 .cardJogo:hover {
     transform: translateY(-5px);
 }
+
+/* IMAGEM DO JOGO */
 
 .imagemJogo {
     position: relative;
@@ -314,6 +184,9 @@
 .linkImagem {
     position: absolute;
     inset: 0;
+    display: block;
+    z-index: 1;
+    cursor: pointer;
 }
 
 /* BOTÃO DE FAVORITO */
@@ -333,7 +206,7 @@
     background-color: #080B0DCC;
     color: white;
     cursor: pointer;
-    transition: .2s;
+    transition: 0.2s;
 }
 
 .botaoFavorito:hover {
@@ -346,6 +219,8 @@
     color: #35D0CF;
     border-color: #35D0CF;
 }
+
+/* INFORMAÇÕES DO JOGO */
 
 .infoJogo {
     padding: 15px;
@@ -390,34 +265,18 @@
     color: #FF8989;
 }
 
-.acoesJogo button {
-    padding: 6px 10px;
-    border: 1px solid #35D0CF;
-    border-radius: 6px;
-    background: transparent;
-    color: #35D0CF;
-    cursor: pointer;
-}
+/* TABLET */
 
-.acoesJogo button:last-child {
-    border-color: #D66A6A;
-    color: #FF8989;
-}
-
-@media(max-width: 900px) {
+@media (max-width: 900px) {
     .conteudo {
         margin-left: 220px;
         padding: 25px;
     }
-
-    .listaJogosPesquisa .cardJogo {
-        flex-basis: 180px;
-        width: 180px;
-        max-width: 180px;
-    }
 }
 
-@media(max-width: 600px) {
+/* CELULAR */
+
+@media (max-width: 600px) {
     .conteudo {
         margin-left: 70px;
         padding: 15px;
