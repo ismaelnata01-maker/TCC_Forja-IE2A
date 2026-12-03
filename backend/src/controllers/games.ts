@@ -1,3 +1,4 @@
+
 import { Request, Response } from "express";
 import { prisma } from "../../config/prisma";
 import { handleErrors } from "../helpers/handleErrors";
@@ -26,16 +27,30 @@ function isValidPurchaseLink(value: unknown): boolean {
 }
 
 export default {
-    list: async (_request: Request, response: Response) => {
-        try {
-            const jogos = await prisma.jogo.findMany({
-                orderBy: { titulo: "asc" },
-            });
-            return response.status(200).json(jogos);
-        } catch (error) {
-            return handleErrors(error, response);
-        }
-    },
+    
+list: async (request: Request, response: Response) => {
+    try {
+        const busca = typeof request.query.busca === "string"
+            ? request.query.busca.trim()
+            : "";
+
+        const jogos = await prisma.jogo.findMany({
+            where: busca
+                ? {
+                    titulo: {
+                        contains: busca,
+                    },
+                }
+                : {},
+            orderBy: { titulo: "asc" },
+        });
+
+        return response.status(200).json(jogos);
+    } catch (error) {
+        return handleErrors(error, response);
+    }
+},
+
 
     getById: async (request: Request, response: Response) => {
         try {

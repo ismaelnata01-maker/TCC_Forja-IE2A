@@ -49,7 +49,7 @@
     border-color: #35D0CF;
 }
 
-.botaoAdmin{
+.botaoAdmin {
     min-height: 38px;
     padding: 0 14px;
     border: 1px solid #35D0CF;
@@ -183,6 +183,9 @@
 .linkImagem {
     position: absolute;
     inset: 0;
+    display: block;
+    z-index: 1;
+    cursor: pointer;
 }
 
 /* BOTÃO DE FAVORITO */
