@@ -74,6 +74,10 @@
     font-weight: 700;
 }
 
+.nav {
+    margin-right: 45%;
+}
+
 .conteudo {
     width: 86%;
     max-width: 1100px;

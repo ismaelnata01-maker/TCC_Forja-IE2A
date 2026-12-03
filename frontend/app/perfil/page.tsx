@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -12,6 +13,29 @@ type Usuario = {
     nome: string;
     email: string;
 };
+
+type DadosAtualizacao = {
+    nome: string;
+    email: string;
+    senha?: string;
+};
+
+function obterMensagemErro(texto: string) {
+    try {
+        const resposta = JSON.parse(texto);
+
+        if (typeof resposta === "string") return resposta;
+
+        return (
+            resposta.mensagem ||
+            resposta.message ||
+            resposta.erro ||
+            "Não foi possível atualizar o perfil."
+        );
+    } catch {
+        return texto || "Não foi possível atualizar o perfil.";
+    }
+}
 
 export default function Perfil() {
     const [usuario, setUsuario] = useState<Usuario | null>(null);
@@ -28,10 +52,7 @@ export default function Perfil() {
 
                 if (!perfilResponse.ok) {
                     const mensagem = await perfilResponse.text();
-                    throw new Error(
-                        mensagem.replace(/^"|"$/g, "") ||
-                        "Não foi possível carregar o perfil."
-                    );
+                    throw new Error(obterMensagemErro(mensagem));
                 }
 
                 const perfil: Usuario = await perfilResponse.json();
@@ -59,6 +80,54 @@ export default function Perfil() {
         };
     }, []);
 
+    async function salvarAlteracoes(dados: DadosAtualizacao) {
+        if (!usuario) {
+            throw new Error("Não foi possível identificar sua conta.");
+        }
+
+        const resposta = await fetch(`/api/funcionarios/${usuario.id}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(dados),
+        });
+
+        const texto = await resposta.text();
+
+        if (!resposta.ok) {
+            throw new Error(obterMensagemErro(texto));
+        }
+
+        let usuarioAtualizado: Usuario | null = null;
+
+        if (texto) {
+            try {
+                const resultado = JSON.parse(texto);
+
+                if (
+                    resultado &&
+                    typeof resultado === "object" &&
+                    typeof resultado.id === "number"
+                ) {
+                    usuarioAtualizado = resultado as Usuario;
+                }
+            } catch {
+                usuarioAtualizado = null;
+            }
+        }
+
+        setUsuario(
+            usuarioAtualizado ?? {
+                ...usuario,
+                nome: dados.nome,
+                email: dados.email,
+            }
+        );
+
+        setErro("");
+    }
+
     const iniciais = usuario?.nome
         .trim()
         .split(/\s+/)
@@ -74,10 +143,7 @@ export default function Perfil() {
                     IE<span>2A</span>
                 </Link>
 
-                <nav>
-                    <Link href="/dashboard">Início</Link>
-                    <Link href="/promocoes">Promoções</Link>
-                    <Link href="/favoritos">Favoritos</Link>
+                <nav className={styles.nav}>
                     <Link href="/dashboard">
                         <LayoutDashboard size={16} />
                         Início
@@ -88,9 +154,6 @@ export default function Perfil() {
                         Favoritos
                     </Link>
                 </nav>
-
-                <span className={styles.usuarioHeader}>{usuario?.nome ?? "Minha conta"}</span>
-                <BotaoSair />
             </header>
 
             <section className={styles.conteudo}>
@@ -106,10 +169,16 @@ export default function Perfil() {
                     </div>
                 </div>
 
-                {erro && <p className={styles.erro} role="alert">{erro}</p>}
+                {erro && (
+                    <p className={styles.erro} role="alert">
+                        {erro}
+                    </p>
+                )}
 
                 {carregando && (
-                    <p className={styles.carregando}>Carregando dados do perfil...</p>
+                    <p className={styles.carregando}>
+                        Carregando dados do perfil...
+                    </p>
                 )}
 
                 <section className={styles.perfilCard}>
@@ -127,7 +196,9 @@ export default function Perfil() {
                         </div>
 
                         <div className={styles.dadosUsuario}>
-                            <span className={styles.identificacao}>CLIENTE IE2A</span>
+                            <span className={styles.identificacao}>
+                                CLIENTE IE2A
+                            </span>
                             <h2>{usuario?.nome ?? "Perfil indisponível"}</h2>
                             <p>{usuario?.email ?? ""}</p>
                         </div>
@@ -140,6 +211,8 @@ export default function Perfil() {
                             <UserRound size={16} />
                             Editar perfil
                         </button>
+
+                        <BotaoSair />
                     </div>
                 </section>
 
@@ -158,7 +231,9 @@ export default function Perfil() {
 
                         <div className={styles.atalhoInfo}>
                             <h3>Meus favoritos</h3>
-                            <p>Encontre novamente os jogos que você salvou.</p>
+                            <p>
+                                Encontre novamente os jogos que você salvou.
+                            </p>
                         </div>
 
                         <div className={styles.atalhoSeta}>
@@ -175,8 +250,8 @@ export default function Perfil() {
                     <div>
                         <h3>Bem-vindo à IE2A Store!</h3>
                         <p>
-                            Sua experiência gamer começa aqui. Explore nossa loja
-                            e encontre seus próximos jogos favoritos.
+                            Sua experiência gamer começa aqui. Explore nossa
+                            loja e encontre seus próximos jogos favoritos.
                         </p>
                     </div>
                 </section>
@@ -190,25 +265,15 @@ export default function Perfil() {
                 <p>© 2026 IE2A Store — Todos os direitos reservados.</p>
             </footer>
 
-            {modalAberta && (
-    <ModalEditarPerfil
-        aberto={modalAberta}
-        fechar={() => setModalAberta(false)}
-        nomeAtual={usuario?.nome ?? ""}
-        emailAtual={usuario?.email ?? ""}
-        salvar={(dados: {
-            nome: string;
-            email: string;
-            senha?: string;
-        }) => {
-            setUsuario((atual) =>
-                atual
-                    ? { ...atual, nome: dados.nome, email: dados.email }
-                    : atual
-            );
-        }}
-    />
-)}
+            {modalAberta && usuario && (
+                <ModalEditarPerfil
+                    aberto={modalAberta}
+                    fechar={() => setModalAberta(false)}
+                    nomeAtual={usuario.nome}
+                    emailAtual={usuario.email}
+                    salvar={salvarAlteracoes}
+                />
+            )}
         </main>
     );
 }

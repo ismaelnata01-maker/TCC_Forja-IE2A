@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { X, UserRound, Mail, Lock } from "lucide-react";
 import styles from "./ModalEditarPerfil.module.css";
 
@@ -13,7 +14,7 @@ type ModalEditarPerfilProps = {
         nome: string;
         email: string;
         senha?: string;
-    }) => void;
+    }) => Promise<void>;
 };
 
 export default function ModalEditarPerfil({
@@ -21,18 +22,30 @@ export default function ModalEditarPerfil({
     fechar,
     nomeAtual,
     emailAtual,
-    salvar
+    salvar,
 }: ModalEditarPerfilProps) {
     const [nome, setNome] = useState(nomeAtual);
     const [email, setEmail] = useState(emailAtual);
     const [senha, setSenha] = useState("");
     const [confirmarSenha, setConfirmarSenha] = useState("");
     const [erro, setErro] = useState("");
+    const [salvando, setSalvando] = useState(false);
 
     if (!aberto) return null;
 
-    function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
+        setErro("");
+
+        if (!nome.trim()) {
+            setErro("Informe seu nome.");
+            return;
+        }
+
+        if (!email.trim()) {
+            setErro("Informe seu e-mail.");
+            return;
+        }
 
         if (senha && senha !== confirmarSenha) {
             setErro("As senhas não coincidem.");
@@ -44,21 +57,44 @@ export default function ModalEditarPerfil({
             return;
         }
 
-        salvar({
-            nome,
-            email,
-            ...(senha ? { senha } : {})
-        });
+        try {
+            setSalvando(true);
 
-        fechar();
+            await salvar({
+                nome: nome.trim(),
+                email: email.trim(),
+                ...(senha ? { senha } : {}),
+            });
+
+            fechar();
+        } catch (e) {
+            setErro(
+                e instanceof Error
+                    ? e.message
+                    : "Não foi possível atualizar seus dados."
+            );
+        } finally {
+            setSalvando(false);
+        }
     }
 
     return (
-        <div className={styles.overlay} onClick={fechar}>
-            <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+        <div
+            className={styles.overlay}
+            onClick={() => {
+                if (!salvando) fechar();
+            }}
+        >
+            <div
+                className={styles.modal}
+                onClick={(e) => e.stopPropagation()}
+                aria-busy={salvando}
+            >
                 <div className={styles.header}>
                     <div>
-                        <span className={styles.subtitulo}>CONFIGURAÇÕES DA CONTA</span>
+                        <span className={styles.subtitulo}>
+                            CONFIGURAÇÕES DA CONTA
+                        </span>
                         <h2>Editar perfil</h2>
                         <p>Atualize suas informações pessoais.</p>
                     </div>
@@ -67,6 +103,8 @@ export default function ModalEditarPerfil({
                         type="button"
                         className={styles.fechar}
                         onClick={fechar}
+                        disabled={salvando}
+                        aria-label="Fechar modal"
                     >
                         <X size={21} />
                     </button>
@@ -85,6 +123,7 @@ export default function ModalEditarPerfil({
                                     onChange={(e) => setNome(e.target.value)}
                                     placeholder="Seu nome"
                                     required
+                                    disabled={salvando}
                                 />
                             </div>
                         </div>
@@ -100,6 +139,7 @@ export default function ModalEditarPerfil({
                                     onChange={(e) => setEmail(e.target.value)}
                                     placeholder="seuemail@email.com"
                                     required
+                                    disabled={salvando}
                                 />
                             </div>
                         </div>
@@ -114,20 +154,26 @@ export default function ModalEditarPerfil({
                                     value={senha}
                                     onChange={(e) => setSenha(e.target.value)}
                                     placeholder="Digite sua nova senha"
+                                    disabled={salvando}
                                 />
                             </div>
                         </div>
 
                         <div className={styles.campo}>
-                            <label htmlFor="confirmarSenha">Confirmar nova senha</label>
+                            <label htmlFor="confirmarSenha">
+                                Confirmar nova senha
+                            </label>
                             <div className={styles.inputContainer}>
                                 <Lock size={19} />
                                 <input
                                     id="confirmarSenha"
                                     type="password"
                                     value={confirmarSenha}
-                                    onChange={(e) => setConfirmarSenha(e.target.value)}
+                                    onChange={(e) =>
+                                        setConfirmarSenha(e.target.value)
+                                    }
                                     placeholder="Confirme sua nova senha"
+                                    disabled={salvando}
                                 />
                             </div>
                         </div>
@@ -144,6 +190,7 @@ export default function ModalEditarPerfil({
                             type="button"
                             className={styles.cancelar}
                             onClick={fechar}
+                            disabled={salvando}
                         >
                             Cancelar
                         </button>
@@ -151,8 +198,9 @@ export default function ModalEditarPerfil({
                         <button
                             type="submit"
                             className={styles.salvar}
+                            disabled={salvando}
                         >
-                            Salvar alterações
+                            {salvando ? "Salvando..." : "Salvar alterações"}
                         </button>
                     </div>
                 </form>

@@ -11,7 +11,6 @@ import CardJogo from "@/componentes/CardJogo";
 
 import {
     Search,
-    Bell,
     User,
     ArrowRight,
 } from "lucide-react";
@@ -176,13 +175,6 @@ export default function Dashboard() {
                     </form>
 
                     <div className={styles.acoesHeader}>
-                        <button
-                            className={styles.botaoIcone}
-                            aria-label="Notificações"
-                        >
-                            <Bell size={21} />
-                        </button>
-
                         <Link
                             href="/perfil"
                             className={styles.perfil}

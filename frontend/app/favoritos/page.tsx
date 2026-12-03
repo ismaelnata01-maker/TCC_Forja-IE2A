@@ -1,10 +1,11 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Sidebar from "@/componentes/sidebar";
-import { Search, Heart, ArrowRight } from "lucide-react";
+import { Search, Heart, ArrowRight, ExternalLink } from "lucide-react";
 import styles from "./page.module.css";
 
 type Jogo = {
@@ -13,6 +14,7 @@ type Jogo = {
     genero: string;
     imagemUrl: string | null;
     preco: number;
+    linkCompra: string | null;
 };
 
 type Desejo = {
@@ -27,8 +29,25 @@ function formatarPreco(preco: number) {
     }).format(preco);
 }
 
+function linkValido(link: string | null) {
+    if (!link) return null;
+
+    try {
+        const url = new URL(link);
+
+        if (url.protocol === "http:" || url.protocol === "https:") {
+            return url.href;
+        }
+
+        return null;
+    } catch {
+        return null;
+    }
+}
+
 async function lerErro(response: Response, mensagemPadrao: string) {
     const texto = await response.text();
+
     try {
         const mensagem: unknown = JSON.parse(texto);
         return typeof mensagem === "string" ? mensagem : mensagemPadrao;
@@ -50,18 +69,27 @@ export default function FavoritosPage() {
         async function carregarDesejos() {
             try {
                 const response = await fetch("/api/desejos");
+
                 if (!response.ok) {
                     if (response.status === 401) {
                         throw new Error("Faça login para acessar sua lista de desejos.");
                     }
-                    throw new Error(await lerErro(response, "Não foi possível carregar sua lista de desejos."));
+
+                    throw new Error(
+                        await lerErro(response, "Não foi possível carregar sua lista de desejos.")
+                    );
                 }
 
                 const desejos: Desejo[] = await response.json();
+
                 if (ativo) setJogos(desejos);
             } catch (e) {
                 if (ativo) {
-                    setErro(e instanceof Error ? e.message : "Não foi possível conectar ao servidor.");
+                    setErro(
+                        e instanceof Error
+                            ? e.message
+                            : "Não foi possível conectar ao servidor."
+                    );
                 }
             } finally {
                 if (ativo) setCarregando(false);
@@ -69,6 +97,7 @@ export default function FavoritosPage() {
         }
 
         void carregarDesejos();
+
         return () => {
             ativo = false;
         };
@@ -82,23 +111,35 @@ export default function FavoritosPage() {
             const response = await fetch(`/api/desejos/${jogoId}`, {
                 method: "DELETE",
             });
+
             if (!response.ok) {
                 if (response.status === 401) {
                     throw new Error("Faça login novamente para alterar sua lista de desejos.");
                 }
-                throw new Error(await lerErro(response, "Não foi possível remover este jogo."));
+
+                throw new Error(
+                    await lerErro(response, "Não foi possível remover este jogo.")
+                );
             }
 
-            setJogos((atuais) => atuais.filter((item) => item.jogoId !== jogoId));
+            setJogos((atuais) =>
+                atuais.filter((item) => item.jogoId !== jogoId)
+            );
         } catch (e) {
-            setErro(e instanceof Error ? e.message : "Não foi possível conectar ao servidor.");
+            setErro(
+                e instanceof Error
+                    ? e.message
+                    : "Não foi possível conectar ao servidor."
+            );
         } finally {
             setRemovendo(null);
         }
     }
 
     const jogosFiltrados = jogos.filter((item) =>
-        `${item.jogo.titulo} ${item.jogo.genero}`.toLowerCase().includes(busca.toLowerCase())
+        `${item.jogo.titulo} ${item.jogo.genero}`
+            .toLowerCase()
+            .includes(busca.toLowerCase())
     );
 
     return (
@@ -121,7 +162,9 @@ export default function FavoritosPage() {
 
                 <section className={styles.titulo}>
                     <div>
-                        <span className={styles.destaque}>SUA LISTA DE DESEJOS</span>
+                        <span className={styles.destaque}>
+                            SUA LISTA DE DESEJOS
+                        </span>
 
                         <h1>
                             Meus Favoritos
@@ -132,7 +175,9 @@ export default function FavoritosPage() {
                     </div>
 
                     <div className={styles.contador}>
-                        <strong>{jogos.length.toString().padStart(2, "0")}</strong>
+                        <strong>
+                            {jogos.length.toString().padStart(2, "0")}
+                        </strong>
                         <span>Jogos salvos</span>
                     </div>
                 </section>
@@ -140,7 +185,9 @@ export default function FavoritosPage() {
                 {erro && (carregando || jogos.length > 0) && (
                     <p role="alert">
                         {erro}{" "}
-                        {erro.toLowerCase().includes("login") && <Link href="/">Fazer login</Link>}
+                        {erro.toLowerCase().includes("login") && (
+                            <Link href="/">Fazer login</Link>
+                        )}
                     </p>
                 )}
 
@@ -159,42 +206,110 @@ export default function FavoritosPage() {
                             <Heart size={45} />
                             <h3>Não foi possível carregar sua lista</h3>
                             <p>{erro}</p>
+
                             {erro.toLowerCase().includes("login") && (
                                 <Link href="/">Fazer login</Link>
                             )}
                         </div>
                     ) : jogosFiltrados.length > 0 ? (
                         <div className={styles.lista}>
-                            {jogosFiltrados.map((item) => (
-                                <article className={styles.card} key={item.jogoId}>
-                                    <div className={styles.imagemJogo}>
-                                        <Image
-                                            src={item.jogo.imagemUrl || "/jogos/cyberpunk.jpg"}
-                                            alt={item.jogo.titulo}
-                                            fill
-                                            unoptimized
-                                            sizes="(max-width: 700px) 80vw, 250px"
-                                        />
+                            {jogosFiltrados.map((item) => {
+                                const link = linkValido(item.jogo.linkCompra);
 
-                                        <button
-                                            type="button"
-                                            className={styles.remover}
-                                            onClick={() => void removerFavorito(item.jogoId)}
-                                            disabled={removendo !== null}
-                                            aria-label={`Remover ${item.jogo.titulo} dos favoritos`}
-                                            title="Remover dos favoritos"
-                                        >
-                                            <Heart size={19} fill="currentColor" />
-                                        </button>
-                                    </div>
+                                return (
+                                    <article
+                                        className={styles.card}
+                                        key={item.jogoId}
+                                    >
+                                        <div className={styles.imagemJogo}>
+                                            {link ? (
+                                                <a
+                                                    href={link}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    aria-label={`Abrir ${item.jogo.titulo} na loja`}
+                                                >
+                                                    <Image
+                                                        src={
+                                                            item.jogo.imagemUrl ||
+                                                            "/jogos/cyberpunk.jpg"
+                                                        }
+                                                        alt={item.jogo.titulo}
+                                                        fill
+                                                        unoptimized
+                                                        sizes="(max-width: 700px) 80vw, 250px"
+                                                    />
+                                                </a>
+                                            ) : (
+                                                <Image
+                                                    src={
+                                                        item.jogo.imagemUrl ||
+                                                        "/jogos/cyberpunk.jpg"
+                                                    }
+                                                    alt={item.jogo.titulo}
+                                                    fill
+                                                    unoptimized
+                                                    sizes="(max-width: 700px) 80vw, 250px"
+                                                />
+                                            )}
 
-                                    <div className={styles.info}>
-                                        <p>{item.jogo.genero}</p>
-                                        <h3>{item.jogo.titulo}</h3>
-                                        <strong>{formatarPreco(item.jogo.preco)}</strong>
-                                    </div>
-                                </article>
-                            ))}
+                                            <button
+                                                type="button"
+                                                className={styles.remover}
+                                                onClick={() =>
+                                                    void removerFavorito(item.jogoId)
+                                                }
+                                                disabled={removendo !== null}
+                                                aria-label={`Remover ${item.jogo.titulo} dos favoritos`}
+                                                title="Remover dos favoritos"
+                                            >
+                                                <Heart
+                                                    size={19}
+                                                    fill="currentColor"
+                                                />
+                                            </button>
+                                        </div>
+
+                                        <div className={styles.info}>
+                                            <p>{item.jogo.genero}</p>
+
+                                            <h3>
+                                                {link ? (
+                                                    <a
+                                                        href={link}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                    >
+                                                        {item.jogo.titulo}
+                                                    </a>
+                                                ) : (
+                                                    item.jogo.titulo
+                                                )}
+                                            </h3>
+
+                                            <strong>
+                                                {formatarPreco(item.jogo.preco)}
+                                            </strong>
+
+                                            {link ? (
+                                                <a
+                                                    href={link}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className={styles.botaoLoja}
+                                                >
+                                                    Abrir loja
+                                                    <ExternalLink size={15} />
+                                                </a>
+                                            ) : (
+                                                <span className={styles.semLink}>
+                                                    Loja indisponível
+                                                </span>
+                                            )}
+                                        </div>
+                                    </article>
+                                );
+                            })}
                         </div>
                     ) : (
                         <div className={styles.vazio}>
