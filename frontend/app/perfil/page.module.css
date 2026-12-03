@@ -1,0 +1,586 @@
+.main {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(8, 124, 131, 0.10), transparent 45%),
+        #050707;
+    color: #ffffff;
+}
+
+.header {
+    height: 78px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(32, 196, 201, 0.15);
+    background: rgba(16, 21, 22, 0.95);
+    position: relative;
+    z-index: 2;
+}
+
+.logo,
+.footerLogo {
+    color: #ffffff;
+    font-size: 29px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-decoration: none;
+}
+
+.logo span,
+.footerLogo span {
+    color: #20c4c9;
+}
+
+.header nav {
+    display: flex;
+    align-items: center;
+    gap: 35px;
+}
+
+.header nav a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #929b9c;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.25s;
+}
+
+.header nav a:hover {
+    color: #20c4c9;
+}
+
+.header nav a svg {
+    transition: 0.25s;
+}
+
+.header nav a:hover svg {
+    transform: translateY(-2px);
+}
+
+.headerConta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #20c4c9;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.nav {
+    margin-right: 45%;
+}
+
+.conteudo {
+    width: 86%;
+    max-width: 1100px;
+    margin: 65px auto;
+    flex: 1;
+}
+
+.tituloPagina {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 38px;
+}
+
+.subtitulo {
+    color: #20c4c9;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 2.5px;
+}
+
+.tituloPagina h1 {
+    margin: 12px 0 8px;
+    font-size: 42px;
+    font-weight: 900;
+    letter-spacing: -1.8px;
+}
+
+.tituloPagina h1 span {
+    color: #20c4c9;
+}
+
+.tituloPagina p {
+    margin: 0;
+    color: #8d999a;
+    font-size: 14px;
+}
+
+.tituloIcone {
+    width: 65px;
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(32, 196, 201, 0.2);
+    border-radius: 17px;
+    background: rgba(32, 196, 201, 0.08);
+    color: #20c4c9;
+}
+
+.perfilCard {
+    overflow: hidden;
+    border: 1px solid #234447;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #151d1e, #101617);
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+    transition: 0.3s;
+}
+
+.perfilCard:hover {
+    border-color: rgba(32, 196, 201, 0.5);
+}
+
+.perfilTopo {
+    min-height: 53px;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(35, 68, 71, 0.7);
+}
+
+.perfilTopo > span:first-child {
+    color: #8d999a;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+}
+
+.statusConta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #55d58a;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.statusConta span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #55d58a;
+    box-shadow: 0 0 10px rgba(85, 213, 138, 0.5);
+}
+
+.perfilCorpo {
+    display: flex;
+    align-items: center;
+    gap: 23px;
+    padding: 32px 28px;
+}
+
+.avatarContainer {
+    padding: 4px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #20c4c9, #087c83, #234447);
+}
+
+.avatar {
+    width: 85px;
+    height: 85px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid #151d1e;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #087c83, #12494d);
+    color: #ffffff;
+    font-size: 27px;
+    font-weight: 900;
+}
+
+.dadosUsuario {
+    flex: 1;
+    min-width: 0;
+}
+
+.identificacao {
+    color: #20c4c9;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.dadosUsuario h2 {
+    margin: 8px 0 6px;
+    overflow-wrap: anywhere;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.dadosUsuario p {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: #929b9c;
+    font-size: 13px;
+}
+
+.botaoEditar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 19px;
+    border: 1px solid #087c83;
+    border-radius: 8px;
+    background: rgba(8, 124, 131, 0.08);
+    color: #20c4c9;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.botaoEditar:hover {
+    background: #087c83;
+    color: #ffffff;
+    box-shadow: 0 0 20px rgba(32, 196, 201, 0.15);
+}
+
+.secaoTitulo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 48px 0 19px;
+}
+
+.secaoTitulo span {
+    color: #20c4c9;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.secaoTitulo h2 {
+    margin: 7px 0 0;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.atalhos {
+    display: grid;
+    grid-template-columns: 1fr;
+}
+
+.atalhoCard {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 23px;
+    border: 1px solid #234447;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #151b1c, #101617);
+    color: #ffffff;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.atalhoCard:hover {
+    transform: translateY(-5px);
+    border-color: #20c4c9;
+    background: #172122;
+    box-shadow: 0 12px 30px rgba(32, 196, 201, 0.08);
+}
+
+.atalhoIcone {
+    width: 49px;
+    height: 49px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid rgba(32, 196, 201, 0.15);
+    border-radius: 12px;
+    background: rgba(32, 196, 201, 0.09);
+    color: #20c4c9;
+    transition: 0.3s;
+}
+
+.atalhoCard:hover .atalhoIcone {
+    background: #087c83;
+    color: #ffffff;
+}
+
+.atalhoInfo {
+    flex: 1;
+    min-width: 0;
+}
+
+.atalhoInfo h3 {
+    margin: 0 0 7px;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.atalhoInfo p {
+    margin: 0;
+    color: #929b9c;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.atalhoSeta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #20c4c9;
+    transition: 0.25s;
+}
+
+.atalhoCard:hover .atalhoSeta {
+    transform: translateX(5px);
+}
+
+.mensagem {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    margin-top: 28px;
+    padding: 23px;
+    border: 1px solid rgba(32, 196, 201, 0.15);
+    border-radius: 13px;
+    background: linear-gradient(110deg, rgba(8, 124, 131, 0.12), rgba(16, 21, 22, 0.7));
+}
+
+.mensagemIcone {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: rgba(32, 196, 201, 0.12);
+    color: #20c4c9;
+}
+
+.mensagem h3 {
+    margin: 0 0 6px;
+    font-size: 14px;
+}
+
+.mensagem p {
+    margin: 0;
+    color: #929b9c;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.erro {
+    padding: 13px 16px;
+    border: 1px solid rgba(255, 75, 75, 0.3);
+    border-radius: 8px;
+    background: rgba(255, 75, 75, 0.08);
+    color: #ff7777;
+    font-size: 13px;
+}
+
+.carregando {
+    color: #929b9c;
+    font-size: 13px;
+}
+
+.footer {
+    min-height: 85px;
+    padding: 20px 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-top: 1px solid rgba(32, 196, 201, 0.15);
+    background: #101516;
+}
+
+.footerLogo {
+    font-size: 21px;
+}
+
+.footer p {
+    margin: 0;
+    color: #778283;
+    font-size: 11px;
+    text-align: right;
+}
+
+@media (max-width: 850px) {
+    .header {
+        padding: 0 5%;
+    }
+
+    .header nav {
+        gap: 18px;
+    }
+
+    .conteudo {
+        width: 90%;
+    }
+}
+
+@media (max-width: 600px) {
+    .header {
+        height: auto;
+        min-height: 70px;
+        flex-wrap: wrap;
+        gap: 17px;
+        padding: 16px 5%;
+    }
+
+    .header nav {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .header nav a {
+        gap: 5px;
+        font-size: 11px;
+    }
+
+    .header nav a svg {
+        width: 14px;
+    }
+
+    .logo {
+        font-size: 25px;
+    }
+
+    .headerConta {
+        font-size: 10px;
+    }
+
+    .conteudo {
+        width: 90%;
+        margin: 40px auto;
+    }
+
+    .tituloPagina {
+        margin-bottom: 27px;
+    }
+
+    .tituloPagina h1 {
+        font-size: 34px;
+    }
+
+    .tituloPagina p {
+        max-width: 250px;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .tituloIcone {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+    }
+
+    .perfilTopo {
+        padding: 0 17px;
+    }
+
+    .perfilTopo > span:first-child {
+        font-size: 8px;
+    }
+
+    .statusConta {
+        font-size: 9px;
+    }
+
+    .perfilCorpo {
+        flex-wrap: wrap;
+        gap: 17px;
+        padding: 23px 18px;
+    }
+
+    .avatar {
+        width: 67px;
+        height: 67px;
+        font-size: 21px;
+    }
+
+    .dadosUsuario h2 {
+        font-size: 18px;
+    }
+
+    .dadosUsuario p {
+        font-size: 11px;
+    }
+
+    .botaoEditar {
+        width: 100%;
+    }
+
+    .secaoTitulo {
+        margin-top: 38px;
+    }
+
+    .secaoTitulo h2 {
+        font-size: 20px;
+    }
+
+    .atalhoCard {
+        gap: 13px;
+        padding: 17px;
+    }
+
+    .atalhoIcone {
+        width: 43px;
+        height: 43px;
+    }
+
+    .atalhoInfo h3 {
+        font-size: 13px;
+    }
+
+    .atalhoInfo p {
+        font-size: 10px;
+    }
+
+    .mensagem {
+        align-items: flex-start;
+        padding: 17px;
+    }
+
+    .footer {
+        flex-direction: column;
+        justify-content: center;
+        gap: 10px;
+        padding: 22px 5%;
+    }
+
+    .footer p {
+        text-align: center;
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 360px) {
+    .header nav a {
+        font-size: 10px;
+    }
+
+    .header nav a svg {
+        display: none;
+    }
+
+    .tituloPagina h1 {
+        font-size: 29px;
+    }
+
+    .tituloIcone {
+        display: none;
+    }
+}
