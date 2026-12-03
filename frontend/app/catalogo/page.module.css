@@ -49,7 +49,18 @@
     border-color: #35D0CF;
 }
 
-.botaoAdmin,
+.botaoAdmin{
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid #35D0CF;
+    border-radius: 7px;
+    background: #35D0CF;
+    color: #080B0D;
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: 15px;
+    margin-top: 15px;
+}
 .botaoSecundario {
     min-height: 38px;
     padding: 0 14px;
@@ -139,7 +150,7 @@
 
 .listaJogos {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(200px, 220px));
     gap: 20px;
 }
 
