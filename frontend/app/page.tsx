@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -57,7 +56,6 @@ export default function Login() {
                 </div>
 
                 <h2>Bem-vindo de volta!</h2>
-
                 <p className={styles.subtitulo}>
                     Entre na sua conta para continuar jogando.
                 </p>
@@ -65,10 +63,8 @@ export default function Login() {
                 <form onSubmit={entrar}>
 
                     <div className={styles.campo}>
-                        <label htmlFor="email">E-mail</label>
-
+                        <label>E-mail</label>
                         <input
-                            id="email"
                             type="email"
                             placeholder="Digite seu e-mail"
                             value={email}
@@ -77,10 +73,8 @@ export default function Login() {
                     </div>
 
                     <div className={styles.campo}>
-                        <label htmlFor="senha">Senha</label>
-
+                        <label>Senha</label>
                         <input
-                            id="senha"
                             type="password"
                             placeholder="Digite sua senha"
                             value={senha}
@@ -88,9 +82,9 @@ export default function Login() {
                         />
                     </div>
 
-                    <button type="submit" disabled={carregando}>
+                    <Button type="submit" disabled={carregando}>
                         {carregando ? "ENTRANDO..." : "ENTRAR"}
-                    </button>
+                    </Button>
 
                 </form>
 
